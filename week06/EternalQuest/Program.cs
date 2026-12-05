@@ -17,7 +17,8 @@ class Program
             Console.WriteLine("  4. Record Event");
             Console.WriteLine("  5. Save Goals");
             Console.WriteLine("  6. Load Goals");
-            Console.WriteLine("  7. Quit");
+            Console.WriteLine("  7. Set Score Milestones");
+            Console.WriteLine("  8. Quit");
             Console.Write("Select a choice from the menu: ");
 
             string choice = Console.ReadLine();
@@ -46,9 +47,12 @@ class Program
                     manager.LoadGoals();
                     break;
                 case "7":
+                    SetScoreMilestones(manager);
+                    break;
+                case "8":
                     return;
                 default:
-                    Console.WriteLine("Please enter a number from 1 to 7.");
+                    Console.WriteLine("Please enter a number from 1 to 8.");
                     break;
             }
         }
@@ -85,6 +89,27 @@ class Program
             default:
                 Console.WriteLine("Invalid goal type.");
                 break;
+        }
+    }
+
+    static void SetScoreMilestones(GoalManager manager)
+    {
+        Console.WriteLine("Current milestones:");
+        Console.WriteLine(string.Join(", ", manager.ScoreMilestones));
+        Console.Write("Enter milestone scores separated by commas: ");
+
+        string input = Console.ReadLine() ?? "";
+        var milestones = input
+            .Split(',', StringSplitOptions.RemoveEmptyEntries)
+            .Select(value => int.TryParse(value.Trim(), out int milestone) ? milestone : 0);
+
+        if (manager.SetScoreMilestones(milestones))
+        {
+            Console.WriteLine($"Milestones set to: {string.Join(", ", manager.ScoreMilestones)}");
+        }
+        else
+        {
+            Console.WriteLine("No milestones were set. Enter at least one positive whole number.");
         }
     }
 

@@ -1,7 +1,7 @@
 public class GoalManager
 {
     private readonly List<Goal> _goals = new List<Goal>();
-    private readonly int[] _scoreMilestones = { 100, 200, 3000 };
+    private readonly List<int> _scoreMilestones = new List<int> { 100, 200, 3000 };
     private int _score;
     private const string _saveFileName = "goals.txt";
 
@@ -13,6 +13,25 @@ public class GoalManager
     }
 
     public IReadOnlyList<Goal> Goals => _goals;
+    public IReadOnlyList<int> ScoreMilestones => _scoreMilestones;
+
+    public bool SetScoreMilestones(IEnumerable<int> milestones)
+    {
+        var validMilestones = milestones
+            .Where(milestone => milestone > 0)
+            .Distinct()
+            .OrderBy(milestone => milestone)
+            .ToList();
+
+        if (validMilestones.Count == 0)
+        {
+            return false;
+        }
+
+        _scoreMilestones.Clear();
+        _scoreMilestones.AddRange(validMilestones);
+        return true;
+    }
 
     public void DisplayPlayerInfo()
     {
@@ -109,7 +128,7 @@ public class GoalManager
     public void SaveGoals()
     {
         using StreamWriter writer = new StreamWriter(_saveFileName);
-        writer.WriteLine(_score);
+        writer.WriteLine($"{_score}|{string.Join(",", _scoreMilestones)}");
 
         foreach (var goal in _goals)
         {
@@ -147,9 +166,20 @@ public class GoalManager
             return;
         }
 
-        if (!int.TryParse(lines[0], out _score))
+        string[] scoreParts = lines[0].Split('|');
+
+        if (!int.TryParse(scoreParts[0], out _score))
         {
             _score = 0;
+        }
+
+        if (scoreParts.Length >= 2)
+        {
+            var milestones = scoreParts[1]
+                .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                .Select(value => int.TryParse(value, out int milestone) ? milestone : 0);
+
+            SetScoreMilestones(milestones);
         }
 
         for (int i = 1; i < lines.Length; i++)
