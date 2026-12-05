@@ -1,29 +1,29 @@
 public class Goal
 {
-    public string _shortName;
-    public string _description;
-    public string _points;
+    public string Name { get; private set; }
+    public string Description { get; private set; }
+    public int Points { get; private set; }
 
-    public Goal(string shortName, string description, string points)
+    public Goal(string name, string description, int points)
     {
-        _shortName = shortName;
-        _description = description;
-        _points = points;
+        Name = name;
+        Description = description;
+        Points = points;
     }
 
-    public void RecordEvent()
+    public virtual void RecordEvent()
     {
     }
-    public bool IsComplete()
+    public virtual bool IsComplete()
     {
         return false;
     }
-    public string GetDetailsString()
+    public virtual string GetDetailsString()
     {
-        return $"Name: {_shortName}, Description: {_description}, Points: {_points}";
+        return $"Name: {Name}, Description: {Description}, Points: {Points}";
     }
-    public string GetStringRepesentation()
+    public virtual string GetStringRepesentation()
     {
-        return $"Name: {_shortName}, Description: {_description}, Points: {_points}";
+        return $"Name: {Name}, Description: {Description}, Points: {Points}";
     }
 }

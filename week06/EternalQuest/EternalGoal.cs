@@ -1,20 +1,18 @@
 public class EternalGoal : Goal
 {
-    private EternalGoal(string name, string description, int points)
+    public EternalGoal(string name, string description, int points)
+        : base(name, description, points)
     {
-        Name = name;
-        Description = description;
-        Points = points;
     }
     
-    public void RecordEvent()
+    public override void RecordEvent()
     {
     }
-    public bool IsComplete()
+    public override bool IsComplete()
     {
         return false;
     }
-    public string GetStringRepesentation()
+    public override string GetStringRepesentation()
     {
         return $"Name: {Name}, Description: {Description}, Points: {Points}";
     }

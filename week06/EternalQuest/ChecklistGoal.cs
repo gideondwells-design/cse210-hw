@@ -4,29 +4,31 @@ public class ChecklistGoal : Goal
     private int _target ;
     private int _bonus;
 
-    private ChecklistGoal(string name, string description, int points, int target, int bonus)
+    public int AmountCompleted => _amountCompleted;
+    public int Target => _target;
+    public int Bonus => _bonus;
+
+    public ChecklistGoal(string name, string description, int points, int target, int bonus)
+        : base(name, description, points)
     {
-        Name = name;
-        Description = description;
-        Points = points;
         _target = target;
         _bonus = bonus;
         _amountCompleted = 0;
     }
 
-    public void RecordEvent()
+    public override void RecordEvent()
     {
         _amountCompleted++;
     }
-    public bool IsComplete()
+    public override bool IsComplete()
     {
         return _amountCompleted >= _target;
     }
-    public string GetStringRepesentation()
+    public void RestoreProgress(int amountCompleted)
     {
-        return $"Name: {Name}, Description: {Description}, Points: {Points}, AmountCompleted: {_amountCompleted}, Target: {_target}, Bonus: {_bonus}";
+        _amountCompleted = Math.Max(0, Math.Min(amountCompleted, _target));
     }
-    public string GetStringRepesentation()
+    public override string GetStringRepesentation()
     {
         return $"Name: {Name}, Description: {Description}, Points: {Points}, AmountCompleted: {_amountCompleted}, Target: {_target}, Bonus: {_bonus}";
     }

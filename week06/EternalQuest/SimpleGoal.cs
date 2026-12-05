@@ -2,23 +2,24 @@ public class SimpleGoal : Goal
 {
     private bool _isComplete;
 
-    private SimpleGoal(string name, string description, int points)
+    public SimpleGoal(string name, string description, int points)
+        : base(name, description, points)
     {
-        Name = name;
-        Description = description;
-        Points = points;
-
     }
 
-    public void RecordEvent()
+    public override void RecordEvent()
     {
         _isComplete = true;
     }
-    public bool IsComplete()
+    public override bool IsComplete()
     {
         return _isComplete;
     }
-    public string GetStringRepesentation()
+    public void RestoreCompletion(bool isComplete)
+    {
+        _isComplete = isComplete;
+    }
+    public override string GetStringRepesentation()
     {
         return $"Name: {Name}, Description: {Description}, IsComplete: {_isComplete}";
     }
