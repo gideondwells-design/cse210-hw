@@ -1,6 +1,7 @@
 public class GoalManager
 {
     private readonly List<Goal> _goals = new List<Goal>();
+    private readonly int[] _scoreMilestones = { 100, 200, 3000 };
     private int _score;
     private const string _saveFileName = "goals.txt";
 
@@ -72,6 +73,7 @@ public class GoalManager
             return;
         }
 
+        int previousScore = _score;
         bool wasComplete = goal.IsComplete();
         goal.RecordEvent();
 
@@ -88,7 +90,20 @@ public class GoalManager
             Console.WriteLine($"You earned {goal.Points} points!");
         }
 
+        AnnounceScoreMilestones(previousScore);
         Console.WriteLine($"Total score: {_score}");
+    }
+
+    private void AnnounceScoreMilestones(int previousScore)
+    {
+        foreach (int milestone in _scoreMilestones)
+        {
+            if (previousScore < milestone && _score >= milestone)
+            {
+                Console.WriteLine();
+                Console.WriteLine($"Congratulations! You reached {milestone} points!");
+            }
+        }
     }
 
     public void SaveGoals()
