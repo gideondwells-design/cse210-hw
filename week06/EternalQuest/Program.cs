@@ -8,7 +8,7 @@ class Program
 
         while (true)
         {
-            Console.WriteLine($"You have earned {manager._score} points.");
+            Console.WriteLine($"You have earned {manager.Score} points.");
             Console.WriteLine();
             Console.WriteLine("Menu Options:");
             Console.WriteLine("  1. Create Goal");
@@ -113,7 +113,7 @@ class Program
             Console.Write(prompt);
             string input = Console.ReadLine();
 
-            if (int.TryParse(input, out int value) && value >= 0)
+            if (int.TryParse(input, out int value) && value > 0)
             {
                 return value;
             }

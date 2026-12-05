@@ -1,28 +1,29 @@
-public class Goal
+public abstract class Goal
 {
-    public string Name { get; private set; }
-    public string Description { get; private set; }
-    public int Points { get; private set; }
+    private readonly string _name;
+    private readonly string _description;
+    private readonly int _points;
+
+    public string Name => _name;
+    public string Description => _description;
+    public int Points => _points;
 
     public Goal(string name, string description, int points)
     {
-        Name = name;
-        Description = description;
-        Points = points;
+        _name = name;
+        _description = description;
+        _points = points;
     }
 
-    public virtual void RecordEvent()
-    {
-    }
-    public virtual bool IsComplete()
-    {
-        return false;
-    }
+    public abstract void RecordEvent();
+    public abstract bool IsComplete();
+
     public virtual string GetDetailsString()
     {
-        return $"Name: {Name}, Description: {Description}, Points: {Points}";
+        return $"{Name} ({Description})";
     }
-    public virtual string GetStringRepesentation()
+
+    public virtual string GetStringRepresentation()
     {
         return $"Name: {Name}, Description: {Description}, Points: {Points}";
     }

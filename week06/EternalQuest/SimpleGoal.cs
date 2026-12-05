@@ -11,16 +11,19 @@ public class SimpleGoal : Goal
     {
         _isComplete = true;
     }
+
     public override bool IsComplete()
     {
         return _isComplete;
     }
+
     public void RestoreCompletion(bool isComplete)
     {
         _isComplete = isComplete;
     }
-    public override string GetStringRepesentation()
+
+    public override string GetStringRepresentation()
     {
-        return $"Name: {Name}, Description: {Description}, IsComplete: {_isComplete}";
+        return $"Name: {Name}, Description: {Description}, Points: {Points}, IsComplete: {_isComplete}";
     }
 }

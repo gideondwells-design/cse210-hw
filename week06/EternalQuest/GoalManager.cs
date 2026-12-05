@@ -1,48 +1,50 @@
 public class GoalManager
 {
-    private List<Goal> goals = new List<Goal>();
-    public int _score;
-    private const string SaveFileName = "goals.txt";
+    private readonly List<Goal> _goals = new List<Goal>();
+    private int _score;
+    private const string _saveFileName = "goals.txt";
+
+    public int Score => _score;
 
     public GoalManager()
     {
         _score = 0;
     }
 
-    public IReadOnlyList<Goal> Goals => goals;
+    public IReadOnlyList<Goal> Goals => _goals;
 
-    public void Start()
-    {
-        _score = 0;
-    }   
     public void DisplayPlayerInfo()
     {
         Console.WriteLine($"Score: {_score}");
     }
+
     public void ListGoalsNames()
     {
         int number = 1;
-        foreach (var goal in goals)
+        foreach (var goal in _goals)
         {
             Console.WriteLine($"{number}. {goal.Name}");
             number++;
         }
     }
+
     public void ListGoalsDetails()
     {
-        foreach (var goal in goals)
+        foreach (var goal in _goals)
         {
             string status = goal.IsComplete() ? "[X]" : "[ ]";
             Console.WriteLine($"{status} {goal.GetDetailsString()}");
         }
     }
+
     public void CreateGoal(Goal goal)
     {
-        goals.Add(goal);
+        _goals.Add(goal);
     }
+
     public void RecordEvent(string eventName)
     {
-        var goal = goals.FirstOrDefault(item =>
+        var goal = _goals.FirstOrDefault(item =>
             item.Name.Equals(eventName, StringComparison.OrdinalIgnoreCase));
 
         if (goal != null)
@@ -53,12 +55,12 @@ public class GoalManager
 
     public bool RecordEvent(int index)
     {
-        if (index < 0 || index >= goals.Count)
+        if (index < 0 || index >= _goals.Count)
         {
             return false;
         }
 
-        RecordEvent(goals[index]);
+        RecordEvent(_goals[index]);
         return true;
     }
 
@@ -91,10 +93,10 @@ public class GoalManager
 
     public void SaveGoals()
     {
-        using StreamWriter writer = new StreamWriter(SaveFileName);
+        using StreamWriter writer = new StreamWriter(_saveFileName);
         writer.WriteLine(_score);
 
-        foreach (var goal in goals)
+        foreach (var goal in _goals)
         {
             if (goal is SimpleGoal simple)
             {
@@ -110,19 +112,19 @@ public class GoalManager
             }
         }
 
-        Console.WriteLine($"Goals saved to {SaveFileName}");
+        Console.WriteLine($"Goals saved to {_saveFileName}");
     }
 
     public void LoadGoals()
     {
-        if (!File.Exists(SaveFileName))
+        if (!File.Exists(_saveFileName))
         {
             Console.WriteLine("No saved goals file found.");
             return;
         }
 
-        goals.Clear();
-        string[] lines = File.ReadAllLines(SaveFileName);
+        _goals.Clear();
+        string[] lines = File.ReadAllLines(_saveFileName);
 
         if (lines.Length == 0)
         {
@@ -139,29 +141,40 @@ public class GoalManager
         {
             string[] parts = lines[i].Split('|');
 
-            if (parts.Length >= 4 && parts[0] == "Simple")
+            if (parts.Length >= 5 &&
+                parts[0] == "Simple" &&
+                int.TryParse(parts[3], out int simplePoints) &&
+                bool.TryParse(parts[4], out bool isComplete))
             {
-                var goal = new SimpleGoal(parts[1], parts[2], int.Parse(parts[3]));
-                goal.RestoreCompletion(parts.Length >= 5 && bool.Parse(parts[4]));
-                goals.Add(goal);
+                var goal = new SimpleGoal(parts[1], parts[2], simplePoints);
+                goal.RestoreCompletion(isComplete);
+                _goals.Add(goal);
             }
-            else if (parts.Length >= 4 && parts[0] == "Eternal")
+            else if (parts.Length >= 4 &&
+                     parts[0] == "Eternal" &&
+                     int.TryParse(parts[3], out int eternalPoints))
             {
-                goals.Add(new EternalGoal(parts[1], parts[2], int.Parse(parts[3])));
+                _goals.Add(new EternalGoal(parts[1], parts[2], eternalPoints));
             }
-            else if (parts.Length >= 7 && parts[0] == "Checklist")
+            else if (parts.Length >= 7 &&
+                     parts[0] == "Checklist" &&
+                     int.TryParse(parts[3], out int checklistPoints) &&
+                     int.TryParse(parts[4], out int amountCompleted) &&
+                     int.TryParse(parts[5], out int target) &&
+                     int.TryParse(parts[6], out int bonus) &&
+                     target > 0)
             {
                 var goal = new ChecklistGoal(
                     parts[1],
                     parts[2],
-                    int.Parse(parts[3]),
-                    int.Parse(parts[5]),
-                    int.Parse(parts[6]));
-                goal.RestoreProgress(int.Parse(parts[4]));
-                goals.Add(goal);
+                    checklistPoints,
+                    target,
+                    bonus);
+                goal.RestoreProgress(amountCompleted);
+                _goals.Add(goal);
             }
         }
 
-        Console.WriteLine($"Loaded {goals.Count} goals.");
+        Console.WriteLine($"Loaded {_goals.Count} goals.");
     }
 }
